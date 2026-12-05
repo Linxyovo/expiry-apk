@@ -1,6 +1,5 @@
 <p align="center">
-  <!-- 后续上传鹿头 Logo 至 docs/logo.png 后自动生效 -->
-  <img src="docs/logo.png" alt="Luck门店助手 Logo" width="110" />
+  <img src="Loge.png" alt="Luck门店助手 Logo" width="110" />
 </p>
 
 <h1 align="center">Luck门店助手（LSA）</h1>
@@ -10,10 +9,10 @@
 </p>
 
 <p align="center">
-  <img src="[https://img.shields.io/badge/version-v1.0.0-1D4ED8?style=flat-square](https://img.shields.io/badge/version-v1.0.0-1D4ED8?style=flat-square)" alt="Version" />
-  <img src="[https://img.shields.io/badge/Android-5.1.1%2B%20(API%2021)-3DDC84?style=flat-square&logo=android&logoColor=white](https://img.shields.io/badge/Android-5.1.1%2B%20(API%2021)-3DDC84?style=flat-square&logo=android&logoColor=white)" alt="Android 5.1.1+" />
-  <img src="[https://img.shields.io/badge/Target-RK3288%20单屏机-475569?style=flat-square](https://img.shields.io/badge/Target-RK3288%20单屏机-475569?style=flat-square)" alt="RK3288" />
-  <img src="[https://img.shields.io/badge/License-MIT-0EA5E9?style=flat-square](https://img.shields.io/badge/License-MIT-0EA5E9?style=flat-square)" alt="License" />
+  <img src="https://img.shields.io/badge/Version-v1.0.0-1D4ED8?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/Android-5.1.1%2B%20(API%2021)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 5.1.1+" />
+  <img src="https://img.shields.io/badge/Target-RK3288%20POS-475569?style=flat-square" alt="RK3288 POS" />
+  <img src="https://img.shields.io/badge/License-MIT-0EA5E9?style=flat-square" alt="License" />
 </p>
 
 <p align="center">
