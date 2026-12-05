@@ -12,9 +12,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Unzip and configure project
+      - name: Unzip and patch for Android 5.1.1
         run: |
           for f in *.zip; do unzip -o "$f" -x ".github/*"; done
+          sed -i 's/minSdk 23/minSdk 21/g' app/build.gradle
           cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
@@ -32,6 +33,175 @@ jobs:
           }
           rootProject.name = "ExpiryReminder"
           include ':app'
+          EOF
+          cat << 'EOF' > app/src/main/assets/index.html
+          <!DOCTYPE html>
+          <html lang="zh-CN">
+          <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+          <title>报废提醒</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+            html, body { height: 100%; width: 100%; overflow: hidden; background: #0f172a; color: #f8fafc; font-family: sans-serif; }
+            body { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+            .header { padding: 10px 12px; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center; border-bottom: 1px solid #334155; }
+            .header-title { font-size: 16px; font-weight: bold; }
+            .header-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+            .warn-select { background: #1e3a8a; color: #bfdbfe; border: 1px solid #3b82f6; border-radius: 6px; padding: 4px 6px; font-size: 12px; }
+            .list-container { -webkit-flex: 1; flex: 1; overflow-y: auto; padding: 10px 12px; }
+            .empty-tip { text-align: center; color: #64748b; font-size: 13px; margin-top: 40px; }
+            .card { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; -webkit-align-items: center; align-items: center; }
+            .card.near { background: #451a03; border-color: #f59e0b; }
+            .card.expired { background: #450a0a; border-color: #ef4444; }
+            .card-name { font-size: 15px; font-weight: bold; margin-right: 6px; }
+            .badge { font-size: 11px; padding: 1px 6px; border-radius: 10px; font-weight: bold; }
+            .badge.ok { background: #14532d; color: #86efac; }
+            .badge.near { background: #78350f; color: #fde047; }
+            .badge.expired { background: #7f1d1d; color: #fca5a5; }
+            .card-time { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+            .card-right { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+            .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; display: inline-block; }
+            .dot.ok { background: #38bdf8; }
+            .dot.near { background: #facc15; }
+            .dot.expired { background: #ef4444; }
+            .del-btn { background: #334155; border: none; color: #cbd5e1; width: 26px; height: 26px; border-radius: 50%; font-size: 15px; line-height: 26px; text-align: center; }
+            .footer { padding: 8px 10px 10px; background: #0f172a; border-top: 1px solid #334155; }
+            .quick-grid { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+            .quick-btn { width: 31%; margin: 1%; background: #1e3a8a; border: 1px solid #3b82f6; color: #e0f2fe; border-radius: 8px; padding: 8px 2px; font-size: 12px; text-align: center; }
+            .quick-btn.custom { background: #334155; border-color: #64748b; }
+            .modal-mask { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,0.7); z-index: 99; padding: 20px; }
+            .modal-mask.show { display: block; }
+            .modal { background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 16px; margin-top: 80px; }
+            .modal h3 { font-size: 15px; margin-bottom: 12px; }
+            .modal input { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; border-radius: 6px; padding: 8px; font-size: 14px; margin-bottom: 10px; }
+            .modal-actions { text-align: right; margin-top: 4px; }
+            .btn { border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; margin-left: 8px; }
+            .btn-cancel { background: #334155; color: #cbd5e1; }
+            .btn-ok { background: #2563eb; color: #fff; font-weight: bold; }
+          </style>
+          </head>
+          <body>
+            <div class="header">
+              <div>
+                <div class="header-title">报废提醒</div>
+                <div class="header-sub" id="clockText">加载中...</div>
+              </div>
+              <select id="warnMinutes" class="warn-select">
+                <option value="15">提前 15 分</option>
+                <option value="30" selected>提前 30 分</option>
+                <option value="45">提前 45 分</option>
+                <option value="60">提前 60 分</option>
+              </select>
+            </div>
+            <div class="list-container" id="list"></div>
+            <div class="footer">
+              <div class="quick-grid">
+                <button class="quick-btn" onclick="addItem('珍珠', 180)">+ 珍珠(3h)</button>
+                <button class="quick-btn" onclick="addItem('木薯', 240)">+ 木薯(4h)</button>
+                <button class="quick-btn" onclick="addItem('茉莉', 240)">+ 茉莉(4h)</button>
+                <button class="quick-btn" onclick="addItem('红茶', 240)">+ 红茶(4h)</button>
+                <button class="quick-btn" onclick="addItem('乌龙', 240)">+ 乌龙(4h)</button>
+                <button class="quick-btn custom" onclick="openModal()">+ 自定义</button>
+              </div>
+            </div>
+            <div class="modal-mask" id="modalMask">
+              <div class="modal">
+                <h3>添加自定义物料</h3>
+                <input type="text" id="customName" placeholder="物料名称（如：生椰乳）">
+                <input type="number" id="customMins" placeholder="效期时长（分钟）" value="240">
+                <div class="modal-actions">
+                  <button class="btn btn-cancel" onclick="closeModal()">取消</button>
+                  <button class="btn btn-ok" onclick="confirmCustom()">添加</button>
+                </div>
+              </div>
+            </div>
+          <script>
+            var STORAGE_KEY = 'baofei_items_v1';
+            var WARN_KEY = 'baofei_warn_mins_v1';
+            var items = [];
+            try { items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { items = []; }
+            var warnSelect = document.getElementById('warnMinutes');
+            try { warnSelect.value = localStorage.getItem(WARN_KEY) || '30'; } catch (e) {}
+            warnSelect.onchange = function() {
+              try { localStorage.setItem(WARN_KEY, warnSelect.value); } catch (e) {}
+              render();
+            };
+            function save() {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+            }
+            function addItem(name, minutes) {
+              var now = new Date().getTime();
+              items.push({ id: now + Math.floor(Math.random() * 10000), name: name, expireAt: now + minutes * 60000 });
+              save();
+              render();
+            }
+            function removeItem(id) {
+              var next = [];
+              for (var i = 0; i < items.length; i++) {
+                if (items[i].id !== id) next.push(items[i]);
+              }
+              items = next;
+              save();
+              render();
+            }
+            function openModal() {
+              document.getElementById('customName').value = '';
+              document.getElementById('modalMask').className = 'modal-mask show';
+            }
+            function closeModal() {
+              document.getElementById('modalMask').className = 'modal-mask';
+            }
+            function confirmCustom() {
+              var name = document.getElementById('customName').value.replace(/^\s+|\s+$/g, '');
+              var mins = parseInt(document.getElementById('customMins').value, 10);
+              if (!name || isNaN(mins) || mins <= 0) return;
+              addItem(name, mins);
+              closeModal();
+            }
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+            function formatTime(ts) {
+              var d = new Date(ts);
+              return pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+            function formatRemain(ms) {
+              if (ms <= 0) return '已过期';
+              var totalMins = Math.ceil(ms / 60000);
+              var h = Math.floor(totalMins / 60);
+              var m = totalMins % 60;
+              return '剩 ' + h + ':' + pad(m);
+            }
+            function render() {
+              var now = new Date().getTime();
+              var warnMs = parseInt(warnSelect.value, 10) * 60000;
+              var d = new Date(now);
+              document.getElementById('clockText').innerHTML = '当前时间 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+              items.sort(function(a, b) { return a.expireAt - b.expireAt; });
+              var listEl = document.getElementById('list');
+              if (items.length === 0) {
+                listEl.innerHTML = '<div class="empty-tip">暂无在售物料，点击下方按钮添加</div>';
+                return;
+              }
+              var html = '';
+              for (var i = 0; i < items.length; i++) {
+                var item = items[i];
+                var remain = item.expireAt - now;
+                var status = 'ok', label = '可售';
+                if (remain <= 0) { status = 'expired'; label = '已过期'; }
+                else if (remain <= warnMs) { status = 'near'; label = '临期'; }
+                html += '<div class="card ' + status + '">' +
+                  '<div><div><span class="card-name">' + item.name + '</span><span class="badge ' + status + '">' + label + '</span></div>' +
+                  '<div class="card-time">有效期至 ' + formatTime(item.expireAt) + ' · ' + formatRemain(remain) + '</div></div>' +
+                  '<div class="card-right"><span class="dot ' + status + '"></span>' +
+                  '<button class="del-btn" onclick="removeItem(' + item.id + ')">×</button></div></div>';
+              }
+              listEl.innerHTML = html;
+            }
+            render();
+            setInterval(render, 1000);
+          </script>
+          </body>
+          </html>
           EOF
 
       - name: Set up JDK 17
@@ -51,5 +221,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: baofei-tixing-apk
+          name: baofei-tixing-android5-apk
           path: app/build/outputs/apk/debug/app-debug.apk
