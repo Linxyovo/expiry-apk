@@ -2,7 +2,7 @@
   <img src="docs/logo.png" alt="门店效期助手 Logo" width="110" />
 </p>
 
-<h1 align="center">门店效期助手（LSA）</h1>
+<h1 align="center">门店效期计时器（Store Expiry Timer）</h1>
 
 <p align="center">
   面向 RK3288 单屏机（Android 5.1.1）的常驻悬浮窗工具，覆盖物料秒级效期倒计时、茶汤预制联动、90% 音量无限循环响铃与闭店提醒。
@@ -82,8 +82,8 @@
 ## 下载与安装
 
 ### 获取安装包
-- **方式一（推荐）**：前往本仓库右侧 [Releases](https://github.com/Linxyovo/luck-store-assistant/releases) 页面下载最新版本的 APK。
-- **方式二（云端构建产物）**：前往顶部 [Actions](https://github.com/Linxyovo/luck-store-assistant/actions) 页面，点开最新一次绿勾的 `Build Android APK` 记录，在底部 **Artifacts** 下载并解压。
+- **方式一（推荐）**：前往本仓库右侧 [Releases](https://github.com/Linxyovo/store-expiry-timer/releases) 页面下载最新版本的 APK。
+- **方式二（云端构建产物）**：前往顶部 [Actions](https://github.com/Linxyovo/store-expiry-timer/actions) 页面，点开最新一次绿勾的 `Build Android APK` 记录，在底部 **Artifacts** 下载并解压。
 
 ### 安装到 RK3288 单屏机
 > Android 5.1.1 自带浏览器缺少现代 HTTPS 证书，无法直接访问多数网盘或网页版微信，建议使用以下方式传输：
@@ -104,7 +104,7 @@
 
 ## 更新日志
 
-完整版本记录请查看 [Releases](https://github.com/Linxyovo/luck-store-assistant/releases)。
+完整版本记录请查看 [Releases](https://github.com/Linxyovo/store-expiry-timer/releases)。
 
 ## 免责声明
 
